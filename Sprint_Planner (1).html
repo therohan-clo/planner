@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sprint Planner</title>
+<meta name="claude:search" content="A personal study and sprint planner in black, maroon and gold. It has a full month calendar where the Dec 15 to Jan 2 sprint is color coded and your own tasks show on their dates, a daily to-do list, projects with build steps, a learning checklist you can extend, day notes, a backup box and a resource library with folders. Works like a habit tracker or study planner app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Theme colors, fonts and page frame */
+:root{--bg:#0B0506;--sf:#150B0C;--sf2:#201012;--ink:#F2E6C9;--mut:#A38E70;--line:#3D161B;--acc:#D4AF37;--onacc:#1B0C0D;--ok:#E3BC4B;--warn:#FF8A65;--p1:#D4AF37;--p2:#E0605A;--p3:#B0294A;--p4:#F1D78A;--mark:rgba(212,175,55,.15);--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--bg);background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--mono);margin:0;line-height:1.25;letter-spacing:-.01em}
+p{margin:0}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 96px}
+.mut{color:var(--mut);font-size:13px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.top{margin-bottom:16px}.top h1{font-size:22px}.top h1::before{content:"> ";color:var(--acc)}
+.dnav{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.dnav>div{flex:1}.dnav h2{font-size:20px}
+.ib{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--sf);font:600 20px var(--mono)}
+.ib:hover,.row:hover,.cell:hover{border-color:var(--acc)}
+.focus{background:var(--mark);box-shadow:inset 3px 0 0 var(--acc);padding:2px 8px}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--ok)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h3{font-size:14px;color:var(--acc);margin-bottom:10px}
+.card h3::before,details h3::before{content:"// ";color:var(--mut)}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:11px 12px;margin-bottom:8px;min-height:50px}
+.row .t{flex:1}.row small{display:block;color:var(--mut);font:12px var(--mono)}
+.box{flex:none;width:22px;height:22px;border-radius:5px;border:2px solid var(--mut);display:grid;place-items:center;font-size:14px;color:transparent}
+.row[aria-checked=true] .box{background:var(--ok);border-color:var(--ok);color:#1B0C0D}
+.row[aria-checked=true] .t{text-decoration:line-through;color:var(--mut)}
+.off .row{opacity:.45}
+.btn{border:1px solid var(--line);background:var(--sf2);border-radius:8px;padding:9px 14px;font:600 13px var(--mono)}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.btn.dng{color:var(--warn);border-color:var(--warn)}
+textarea,input,select{width:100%;font:14px "IBM Plex Sans",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px}
+textarea{min-height:130px;resize:vertical;font:13px var(--mono)}
+/* Calendar grid */
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid .h{text-align:center;font:12px var(--mono);color:var(--mut)}
+.cell{aspect-ratio:1.1;border-radius:8px;border:1px solid var(--line);background:var(--sf);padding:4px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font:700 14px var(--mono)}
+.cell .bar{margin:0;height:4px;width:100%}
+.cell .tl{display:block;width:100%;font:500 10px/1.3 var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;margin:2px 0}
+.cell.today{box-shadow:0 0 0 2px var(--acc)}.cell.sel{border-color:var(--ink)}
+.cell.e{border:0;background:none}
+.cell .d{border-top:3px solid var(--c);width:100%;padding-top:2px}
+.stats{display:flex;gap:12px;margin-bottom:16px}.stats .card{flex:1;margin:0;text-align:center}
+.stats b{font:700 28px var(--mono);display:block;color:var(--acc)}.stats span{font:12px var(--mono)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+details{background:var(--sf);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;padding:0 16px}
+summary{padding:14px 0;cursor:pointer;font:700 15px var(--mono);list-style:none;min-height:44px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+ ";color:var(--acc)}details[open] summary::before{content:"- "}
+summary small{display:block;font:400 12px var(--mono);color:var(--mut)}
+details[open]{padding-bottom:8px}
+ul{margin:4px 0 10px;padding-left:20px}li{margin:3px 0}
+.tr{display:flex;align-items:center;gap:4px;background:var(--sf);border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding-right:4px}.tr:hover{border-color:var(--acc)}.tr .row{border:0;margin:0;background:none;flex:1;min-width:0}.tr.od small{color:var(--warn)}.add{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px}.add input{margin:0;flex:2;min-width:160px}.add input[type=date]{flex:1;min-width:130px}
+.cc{color:var(--acc);font:600 10px var(--mono);margin-left:3px;vertical-align:top}
+.brand{display:none}
+/* Navigation: bottom bar on phones, sidebar on wide screens (see media query) */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--sf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;padding:12px 2px;font:600 12px var(--mono);color:var(--mut);min-height:52px}
+nav button[aria-current=page]{color:var(--acc);box-shadow:inset 0 2px 0 var(--acc)}
+.fb{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 10px;border:1px solid transparent;border-radius:8px;background:none;font-size:14px;min-height:42px}
+.fb b{font:600 12px var(--mono);color:var(--mut)}.fb:hover{background:var(--sf2)}
+.fb.on{background:var(--mark);border-color:var(--acc);color:var(--acc)}
+.fh{display:flex;gap:8px;flex-wrap:wrap}.fh input{flex:1;min-width:140px;margin:0}
+.link{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.link>div{flex:1;min-width:0}
+.link a{color:var(--acc);font-weight:600;word-break:break-word}
+.tag{font:12px var(--mono);color:var(--mut)}
+.lk{background:none;border:0;padding:0;color:var(--acc);font:600 15px "IBM Plex Sans",sans-serif;text-align:left;word-break:break-word;cursor:pointer}.tag .lk{font:12px var(--mono)}
+.mv{width:auto;max-width:140px;margin:0;font-size:13px}
+.x{border:0;background:none;color:var(--mut);font-size:20px;min-width:44px;min-height:44px}
+.pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}.pr details,.pr .card{margin:0}
+#sync{margin-top:8px;font-family:var(--mono);font-size:12px}
+@media (min-width:900px){
+body{padding-left:216px}
+nav{top:0;right:auto;width:216px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:calc(18px + env(safe-area-inset-top,0px)) 12px 12px}
+nav button{text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;min-height:0;flex:none}
+nav button[aria-current=page]{box-shadow:none;background:var(--mark)}
+nav button::before{content:"~/ ";color:var(--mut)}
+nav button[aria-current=page]::before{content:"> ";color:var(--acc)}
+.brand{display:block;font:700 15px var(--mono);color:var(--acc);padding:4px 12px 18px}
+main{padding:28px 32px 48px}
+.tg{display:grid;grid-template-columns:1.25fr 1fr;gap:24px}.pg{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}.rg{display:grid;grid-template-columns:260px 1fr;gap:24px}
+.tg>div,.pg>div,.rg>div{min-width:0}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav" aria-label="Sections"></nav>
+<script>
+// ===== Storage and data =====
+// localStorage key; change the version if the saved data shape ever changes
+var KEY="sprint-planner-v1";
+// Sprint phases: name and calendar color (index matches the first number of each row in D)
+var PH=[,{n:"Foundations",c:"var(--p1)"},{n:"Project 1",c:"var(--p2)"},{n:"Project 2",c:"var(--p3)"},{n:"Project 3 and applications",c:"var(--p4)"}];
+// Sprint days from Dec 15, one row each: [phase, day title, task 1, task 2]
+var D=[
+[1,"Python basics","Python: variables, loops, functions (Kaggle Learn)","SQL: select and where (Kaggle Intro to SQL)"],
+[1,"Python, NumPy and pandas","Python: lists, dicts, strings, NumPy arrays","pandas: load data, filter, groupby"],
+[1,"pandas and SQL","pandas: missing values, merge, apply","SQL: group by and joins"],
+[1,"Charts and finance basics","matplotlib: line, bar, histogram","Finance basics: returns, volatility, Sharpe ratio, Value at Risk"],
+[2,"P1: pick stocks, download data","Choose 10 to 15 Nifty 50 tickers and download prices with yfinance","SQL practice: 5 query problems"],
+[2,"P1: clean data, daily returns","Clean the price data and compute daily returns in pandas","Read one finished stock analysis notebook on Kaggle"],
+[2,"P1: volatility and Sharpe ratio","Compute volatility and Sharpe ratio for every stock","Rank stocks by return for the risk taken"],
+[2,"P1: correlation and heatmap","Build the correlation matrix and a seaborn heatmap","Learn Git basics: commit and push"],
+[2,"P1: portfolio and Value at Risk","Build an equal-weight portfolio and compute 95% Value at Risk","Write what the number means in plain English"],
+[2,"P1: charts and write-up","Polish charts and write the analyst-style conclusion","SQL practice: joins"],
+[2,"P1: flex day","Flex day: light revision, or rest","Optional: tidy the notebook"],
+[2,"P1: publish on GitHub","Push the notebook and write the README","Start scanning loan datasets on Kaggle"],
+[3,"P2: pick and explore the dataset","Choose a Kaggle loan default dataset and explore it in pandas","Intermediate SQL: aggregations"],
+[3,"P2: clean data, business questions","Clean the data and answer business questions, like default rate by loan purpose","scikit-learn: train test split"],
+[3,"P2: train two models","Train logistic regression, then random forest","Learn precision, recall and ROC AUC"],
+[3,"P2: evaluate and explain","Evaluate both models and plot feature importance","Learn why accuracy misleads with rare defaults"],
+[3,"P2: business summary, publish","Write the business summary: what should a bank do?","Push to GitHub with a README"],
+[4,"P3: APIs and Streamlit basics","Learn requests, JSON and API keys, then Streamlit text input and charts","Build the ticker search with price chart"],
+[4,"P3: finish, deploy, apply","Add news headlines and a volatility risk label, deploy on Streamlit Cloud","Fix resume and LinkedIn, message 10 NSUT alumni"]
+];
+// Interview-prep task, picked by weekday (0 = Sunday)
+var EX=["Mock: tell me about yourself and walk through projects","Statistics: mean vs median, variance, distributions","Case practice: break down a business problem out loud","Product thinking: improve an app and pick metrics","Statistics: probability, p-values, confidence intervals","Case practice: why did loan defaults rise?","SQL interview questions"];
+// Time slot label for each of the six daily tasks
+var TM=["8–9 AM","9:30 AM–1 PM","2–6 PM","6–6:45 PM","7–8 PM","8–9 PM"];
+// Built-in projects: id, name, dates, description, build steps, things to learn first
+var P=[
+{id:"p1",n:"Project 1: Stock and risk analysis",w:"Dec 19–26",what:"A Jupyter notebook that answers which Nifty 50 stocks gave the best return for the risk taken, and how much a portfolio could lose on a bad day.",steps:["Download prices with yfinance","Clean data and compute daily returns","Volatility and Sharpe ratio","Correlation heatmap","Equal-weight portfolio and 95% Value at Risk","Write conclusions in plain English","Publish on GitHub with README"],learn:["Python, pandas, NumPy","matplotlib and seaborn","Returns, volatility, Sharpe ratio, Value at Risk"]},
+{id:"p2",n:"Project 2: Loan default prediction",w:"Dec 27–31",what:"A model that predicts whether a borrower defaults and explains which factors matter, like income, loan amount and credit history.",steps:["Pick a Kaggle loan dataset","Explore and clean with pandas","Answer business questions with SQL-style queries","Train logistic regression and random forest","Compare precision, recall, ROC AUC","Plot feature importance","Business summary and GitHub"],learn:["pandas cleaning","SQL joins and group by","scikit-learn basics","Why accuracy misleads with rare defaults"]},
+{id:"p3",n:"Project 3: Stock web app",w:"Jan 1–2",what:"A website where you type a ticker and see its price chart, key stats, a simple risk label and the latest news.",steps:["Prices and info from yfinance","News headlines from yfinance, Finnhub or NewsAPI","Streamlit page with search box and chart","Volatility number with low, medium, high label","Deploy on Streamlit Community Cloud","Add live link to resume"],learn:["How APIs work: requests, JSON, keys","Streamlit basics","Reusing Project 1 functions"]},
+{id:"p4",n:"Bonus: ESP32 stock ticker",w:"Optional, weekends",what:"Make an ESP32 fetch a stock price from the same API and show it on a tiny screen.",steps:["Blink an LED","Connect to Wi-Fi","Fetch one price","Show it on the screen"],learn:["MicroPython basics","HTTP requests on a microcontroller"]}
+];
+// Built-in learning phases and their checklist items
+var L=[
+["Phase 1: Foundations",["Python basics: variables, loops, functions","NumPy: arrays and simple math","pandas: load, filter, groupby, missing values","matplotlib: line, bar, histogram","SQL: select, where, group by, joins","Finance: returns, volatility, Sharpe, Value at Risk"]],
+["Phase 2: Project 1",["yfinance: downloading stock data","Returns, volatility, correlation in pandas","Seaborn heatmaps","Git and GitHub with a README"]],
+["Phase 3: Project 2",["Intermediate SQL: joins and aggregations","scikit-learn: train test split, logistic regression, random forest","Precision, recall, ROC AUC","Imbalanced data and why accuracy misleads"]],
+["Phase 4: Project 3",["APIs: requests, JSON, keys","Streamlit basics","Deploying on Streamlit Community Cloud"]]
+];
+// Default resource folders
+var TAGS=["General","Python","SQL","Projects","Interviews"];
+// Default saved state. myP/myL = your projects/phases, xs/xl = steps/items you added,
+// tasks = your own tasks, hide = deleted sprint tasks, done/rest/notes/proj/learn = progress,
+// res/folders = resources
+var def={myP:[],myL:[],xs:{},xl:{},tasks:[],hide:{},done:{},rest:{},notes:{},proj:{},learn:{},res:[
+{t:"Kaggle Learn: Python, pandas, SQL",u:"https://www.kaggle.com/learn",g:"General"},
+{t:"Khan Academy: Statistics and probability",u:"https://www.khanacademy.org/math/statistics-probability",g:"Interviews"},
+{t:"yfinance on GitHub",u:"https://github.com/ranaroussi/yfinance",g:"Projects"},
+{t:"Streamlit docs",u:"https://docs.streamlit.io",g:"Projects"}]};
+var S=def;
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);S=Object.assign({},def,o)}}catch(e){}
+// Fill in any missing keys after loading old or restored data
+function mig(){S.myP=S.myP||[];S.myL=S.myL||[];S.xs=S.xs||{};S.xl=S.xl||{};S.tasks=S.tasks||[];S.hide=S.hide||{};S.res=S.res||[];if(!S.folders)S.folders=TAGS.map(function(n){return{id:n,name:n}});S.res.forEach(function(r){if(!r.f)r.f=r.g||"General"})}
+mig();
+// Account sync is optional: it saves to the account when available, else stays on this device
+var SYNC="Saved on this device only",ref=null,synced=false,pt=null;
+function setSync(m){SYNC=m;var el=document.getElementById("sync");if(el)el.textContent=m}
+function push(){if(!ref||!synced)return;clearTimeout(pt);pt=setTimeout(function(){ref.set(JSON.parse(JSON.stringify(S))).then(function(){setSync("Saved to your account")}).catch(function(){setSync("Saved on this device only")})},700)}
+// Stamp the state and store it (device first, then account)
+function save(){S.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}push()}
+// Escape text before putting it into HTML
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+// ===== Date helpers =====
+// Sprint start (Dec 15, 2026) and length. Day index i = days since start, valid for any date
+var S0=new Date(2026,11,15),MS=864e5,N=D.length;
+function dt(i){return new Date(2026,11,15+i)}
+function dk(i){var d=dt(i);return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+var now=new Date(),t0=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+var todayI=Math.round((t0-S0)/MS);
+var sel=todayI,tab="today",cm={y:now.getFullYear(),m:now.getMonth()};
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function pct(s){return s.t?Math.round(s.n/s.t*100):0}
+function fmt(d,o){return d.toLocaleDateString("en-US",o)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function xrow(x,on,act,del,ctx){return'<div class="tr"><button class="row" role="checkbox" aria-checked="'+!!on+'" data-a="'+act+'" data-v="'+x.id+'"><span class="box">✓</span><span class="t">'+esc(x.t)+'</span></button><button class="x" data-a="'+del+'" data-v="'+ctx+'" data-i="'+x.id+'" aria-label="Delete">×</button></div>'}
+// ===== Task and progress logic =====
+// All tasks for day i: six sprint tasks (inside the sprint, minus deleted ones) plus your own dated tasks
+function tasks(i){var dw=dt(i).getDay(),ins=i>=0&&i<N,m=ins?["Workout and run",D[i][2],D[i][3],EX[dw],"DSA: one easy problem (arrays or strings)","Review and write what you learned"]:[];
+var a=m.map(function(t,k){return{id:dk(i)+"-"+k,t:t,tm:TM[k]}}).filter(function(x){return!S.hide[x.id]}),yk=ymd(dt(i));S.tasks.forEach(function(x){if(x.d===yk)a.push({id:x.id,t:x.t,tm:"Added by you"})});return a}
+// Done count and total for day i
+function stat(i){var T=tasks(i),n=T.filter(function(x){return S.done[x.id]}).length;return{n:n,t:T.length}}
+// A day is complete if it is an off day or every task is done
+function comp(i){var s=stat(i);return !!S.rest[dk(i)]||s.n===s.t}
+// Consecutive completed days up to today
+function streak(){var i=Math.min(todayI,N-1),n=0;if(i<0)return 0;if(!comp(i))i--;while(i>=0&&comp(i)){n++;i--}return n}
+// Sprint-wide completion percentage (off days ignored)
+function overall(){var a=0,b=0;for(var i=0;i<N;i++){if(S.rest[dk(i)])continue;var s=stat(i);a+=s.n;b+=s.t}return b?Math.round(a/b*100):0}
+// Tasks completed in the last 7 days, today included
+function week(){var n=0;for(var i=todayI-6;i<=todayI;i++)n+=stat(i).n;return n}
+
+// ===== HTML builders =====
+// One task row with checkbox and delete button
+function trow(x){return'<div class="tr'+(x.od?' od':'')+'"><button class="row" role="checkbox" aria-checked="'+!!S.done[x.id]+'" data-a="tog" data-v="'+x.id+'"><span class="box">✓</span><span class="t">'+esc(x.t)+(x.tm?'<small>'+esc(x.tm)+'</small>':'')+'</span></button><button class="x" data-a="tdel" data-v="'+x.id+'" aria-label="Delete task">×</button></div>'}
+function row(id,txt,on,sm,act){return'<button class="row" role="checkbox" aria-checked="'+!!on+'" data-a="'+act+'" data-v="'+id+'"><span class="box">✓</span><span class="t">'+esc(txt)+(sm?'<small>'+esc(sm)+'</small>':'')+'</span></button>'}
+// One view per tab; each returns an HTML string
+var V={
+// Today: day navigator, task list, add box, notes
+today:function(){
+var i=sel,k=dk(i),T=tasks(i),s=stat(i),off=!!S.rest[k],ins=i>=0&&i<N,p=ins?PH[D[i][0]]:null,h="";
+if(todayI<0&&ins)h+='<div class="card"><b>Your sprint starts on Dec 15.</b><p class="mut">You can preview any day now.</p></div>';
+h+='<div class="dnav"><button class="ib" data-a="prev" aria-label="Previous day">‹</button><div><h2><span class="focus">'+esc(ins?D[i][1]:"Free day")+'</span></h2><p class="mut">'+fmt(dt(i),{weekday:"long",month:"short",day:"numeric"})+(ins?', day '+(i+1)+' of '+N+', '+p.n:'')+'</p></div><button class="ib" data-a="next" aria-label="Next day">›</button></div>';
+h+='<div class="tg"><div><div class="'+(off?'off':'')+'"><div class="bar"><i style="width:'+pct(s)+'%"></i></div><p class="mut" style="margin-bottom:10px">'+(off?'Off day. Nothing is counted today.':s.n+' of '+s.t+' done')+'</p>';
+T.forEach(function(x){h+=trow(x)});
+h+='<div class="add"><input id="tt" placeholder="Add a task to this day" aria-label="New task"><button class="btn pri" data-a="tadd" data-v="'+ymd(dt(i))+'">Add</button></div>';
+if(Object.keys(S.hide).some(function(id){return id.indexOf(k+"-")===0}))h+='<button class="btn" data-a="unhide" style="margin-bottom:10px">Restore deleted tasks</button>';
+h+='</div><button class="btn" data-a="rest" style="margin:4px 0 14px">'+(off?'Turn this day back on':'Mark as off day')+'</button></div><div>';
+h+='<div class="card"><h3>Focus timer</h3><p id="tmr" style="font:700 24px var(--mono);margin-bottom:8px">'+tmrText()+'</p><button class="btn pri" data-a="tgo">'+(TMR.end?'Pause':'Start')+'</button> <button class="btn" data-a="tskip">Skip</button> <button class="btn" data-a="trst">Reset</button></div>';
+var nx=[];for(var j=Math.max(i+1,0);j<N&&nx.length<3;j++)nx.push(j);
+if(nx.length){h+='<div class="card"><h3>Not today</h3><p class="mut" style="margin-bottom:6px">Coming later, so you can park it for now.</p><ul>';nx.forEach(function(j){h+='<li>'+fmt(dt(j),{month:"short",day:"numeric"})+': '+esc(D[j][1])+'</li>'});h+='</ul></div>'}
+h+='<div class="card"><h3>What I did today</h3><textarea id="note" data-k="'+k+'" placeholder="What did you finish? What was hard? What will you do next?">'+esc(S.notes[k]||"")+'</textarea></div></div></div>';
+return h},
+// Plan: month calendar (sprint days colored, your tasks, notes and off days marked), journal, phases, backup
+plan:function(){
+var h='<div class="top"><h1>Your sprint</h1><p class="mut">Tap any day to open it. Sprint days are color coded.</p></div><div class="pg"><div><div class="stats"><div class="card"><b>'+overall()+'%</b><span class="mut">done</span></div><div class="card"><b>'+streak()+'</b><span class="mut">day streak</span></div><div class="card"><b>'+week()+'</b><span class="mut">this week</span></div></div><div class="dnav"><button class="ib" data-a="cprev" aria-label="Previous month">‹</button><div><h2>'+fmt(new Date(cm.y,cm.m,1),{month:"long",year:"numeric"})+'</h2></div><button class="btn" data-a="gotoday">Today</button><button class="ib" data-a="cnext" aria-label="Next month">›</button></div><div class="card"><div class="grid">';
+["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].forEach(function(w){h+='<div class="h">'+w+'</div>'});
+var fd=new Date(cm.y,cm.m,1),lead=(fd.getDay()+6)%7,dim=new Date(cm.y,cm.m+1,0).getDate();
+for(var q=0;q<lead;q++)h+='<div class="cell e"></div>';
+for(var dd=1;dd<=dim;dd++){var dte=new Date(cm.y,cm.m,dd),i=Math.round((dte-S0)/MS),ins=i>=0&&i<N,st=stat(i),off=S.rest[dk(i)],c=ins?PH[D[i][0]].c:"var(--line)",ct=S.tasks.filter(function(x){return x.d===ymd(dte)}),cc=ct.length;
+h+='<button class="cell'+(i===todayI?' today':'')+(i===sel?' sel':'')+'" data-a="day" data-v="'+i+'" aria-label="'+fmt(dte,{month:"long",day:"numeric"})+'"><span class="d" style="--c:'+c+'">'+dd+(cc?'<sup class="cc">'+cc+'</sup>':'')+(S.notes[dk(i)]?'<sup class="cc" title="Has a note">✎</sup>':'')+(off?'<sup class="cc" title="Off day">off</sup>':'')+'</span>'+(cc?'<span class="tl">'+ct.slice(0,2).map(function(x){return esc(x.t)}).join(', ')+(cc>2?' +'+(cc-2):'')+'</span>':'')+'<span class="bar"><i style="width:'+(off?0:pct(st))+'%"></i></span></button>'}
+h+='</div></div></div><div><div class="card"><h3>Journal</h3>';var jn=0;
+Object.keys(S.notes).filter(function(k){return S.notes[k]}).map(function(k){var p=k.split("-");return Math.round((new Date(+p[0],+p[1]-1,+p[2])-S0)/MS)}).sort(function(a,b){return b-a}).forEach(function(i){jn++;h+='<button class="row" data-a="day" data-v="'+i+'"><span class="t">'+fmt(dt(i),{month:"short",day:"numeric",year:"numeric"})+'<small>'+esc(S.notes[dk(i)].slice(0,90))+'</small></span></button>'});
+if(!jn)h+='<p class="mut">Notes you write each day will collect here.</p>';
+h+='</div><div class="card"><h3>Phases</h3>';
+for(var p=1;p<=4;p++)h+='<p><span class="dot" style="background:'+PH[p].c+'"></span>'+PH[p].n+'</p>';
+h+='</div><div class="card"><h3>Backup</h3><p class="mut" style="margin-bottom:8px">Copy this text to keep your data safe, or paste it here to restore.</p><textarea id="bk" aria-label="Backup text"></textarea><button class="btn" data-a="bkexp">Show backup</button> <button class="btn pri" data-a="bkimp">Restore from text</button>';
+return h+'</div></div></div>'},
+// Projects: built-in and your own, with steps you can add or delete
+projects:function(){
+var AP=P.concat(S.myP);
+var h='<div class="top"><h1>Projects</h1><p class="mut">Three to ship, one for fun. Add your own anytime.</p></div><div class="card"><h3>New project</h3><input id="pn" placeholder="Project name" aria-label="Project name"><input id="pw" placeholder="When, e.g. Jan 5 to 12 (optional)" aria-label="When"><input id="pdsc" placeholder="What is it? (optional)" aria-label="Description"><button class="btn pri" data-a="padd">Add project</button></div><div class="pr">';
+AP.forEach(function(p){var ex=S.xs[p.id]||[],tot=p.steps.length+ex.length,d=p.steps.filter(function(_,k){return S.proj[p.id+k]}).length+ex.filter(function(x){return S.proj[x.id]}).length;
+h+='<details data-p="'+p.id+'"><summary>'+esc(p.n)+'<small>'+esc(p.w)+', '+d+' of '+tot+' steps</small></summary><p>'+esc(p.what||"")+'</p><h3 style="margin:12px 0 8px;font-size:15px">Build steps</h3>';
+p.steps.forEach(function(s,k){h+=row(p.id+k,s,S.proj[p.id+k],"","pj")});
+ex.forEach(function(x){h+=xrow(x,S.proj[x.id],"pj","xsdel",p.id)});
+h+='<div class="add"><input id="ns-'+p.id+'" placeholder="Add a step" aria-label="New step"><button class="btn pri" data-a="xsadd" data-v="'+p.id+'">Add</button></div>';
+if(p.learn.length){h+='<h3 style="margin:12px 0 4px;font-size:15px">Learn first</h3><ul>';p.learn.forEach(function(l){h+='<li>'+esc(l)+'</li>'});h+='</ul>'}
+if(p.my)h+='<button class="btn dng" data-a="pdel" data-v="'+p.id+'" style="margin-bottom:12px">'+(armed===p.id?'Tap again to delete project':'Delete project')+'</button>';
+h+='</details>'});
+return h+'</div>'},
+// Learn: phases with checklist items; add your own phases and items
+learn:function(){
+var G=L.map(function(g,a){return{id:"g"+a,n:g[0],a:a,items:g[1]}}).concat(S.myL.map(function(g){return{id:g.id,n:g.n,items:[],my:true}}));
+var h='<div class="top"><h1>Learning list</h1><p class="mut">In the order to learn it. Add your own phases and items.</p></div><div class="card"><h3>New phase or block</h3><div class="add" style="margin:0"><input id="gn" placeholder="Phase name" aria-label="Phase name"><button class="btn pri" data-a="gadd">Add phase</button></div></div><div class="pr">';
+G.forEach(function(g){var ex=S.xl[g.id]||[],ld=g.items.filter(function(_,b){return S.learn["l"+g.a+b]}).length+ex.filter(function(x){return S.learn[x.id]}).length,lt=g.items.length+ex.length;h+='<div class="card"><h3>'+esc(g.n)+' <span class="mut">'+ld+'/'+lt+'</span></h3>';
+g.items.forEach(function(t,b){h+=row("l"+g.a+b,t,S.learn["l"+g.a+b],"","ln")});
+ex.forEach(function(x){h+=xrow(x,S.learn[x.id],"ln","xldel",g.id)});
+h+='<div class="add"><input id="nl-'+g.id+'" placeholder="Add an item" aria-label="New item"><button class="btn pri" data-a="xladd" data-v="'+g.id+'">Add</button></div>';
+if(g.my)h+='<button class="btn dng" data-a="gdel" data-v="'+g.id+'">'+(armed===g.id?'Tap again to delete phase':'Delete phase')+'</button>';
+h+='</div>'});
+h+='<div class="card"><h3>Interview prep, 6 to 6:45 PM</h3><ul><li>Mon, Thu: statistics and probability</li><li>Tue, Fri: case practice</li><li>Wed: product thinking</li><li>Sat: SQL interview questions</li><li>Sun: tell me about yourself, project walkthroughs</li></ul></div></div>';
+return h},
+// Tasks: free or dated tasks, grouped by due date
+tasks:function(){
+var tk=ymd(new Date()),open=S.tasks.filter(function(x){return!S.done[x.id]}),dn=S.tasks.filter(function(x){return S.done[x.id]});
+var by=function(a,b){return(a.d||"").localeCompare(b.d||"")};
+function mk(x){var od=!S.done[x.id]&&x.d&&x.d<tk;return{id:x.id,t:x.t,od:od,tm:x.d?(od?"Overdue, ":"")+fmt(new Date(x.d.slice(0,4),x.d.slice(5,7)-1,x.d.slice(8,10)),{weekday:"short",month:"short",day:"numeric"}):""}}
+function sec(n,a){return a.length?'<div class="card"><h3>'+n+' ('+a.length+')</h3>'+a.map(function(x){return trow(mk(x))}).join("")+'</div>':""}
+var h='<div class="top"><h1>My tasks</h1><p class="mut">Add anything, any time. A task with a date also shows on that day.</p></div><div class="card"><h3>New task</h3><div class="add" style="margin:0"><input id="tt" placeholder="What needs doing?" aria-label="New task"><input id="td" type="date" aria-label="Due date, optional"><button class="btn pri" data-a="tadd" data-v="">Add</button></div></div>';
+if(!S.tasks.length)h+='<p class="mut">No tasks yet. Add one above.</p>';
+if(open.some(function(x){return x.d&&x.d<tk}))h+='<button class="btn" data-a="late" style="margin-bottom:12px">Move overdue tasks to today</button>';
+h+=sec("Today and overdue",open.filter(function(x){return x.d&&x.d<=tk}).sort(by))+sec("Upcoming",open.filter(function(x){return x.d&&x.d>tk}).sort(by))+sec("Anytime",open.filter(function(x){return!x.d}));
+if(dn.length)h+='<div class="card"><h3>Done ('+dn.length+')</h3>'+dn.map(function(x){return trow(mk(x))}).join("")+'<button class="btn dng" data-a="clr">Clear done</button></div>';
+return h},
+// Resources: links grouped into folders
+res:function(){
+var F=S.folders,cur=fsel,list=[];
+S.res.forEach(function(r,i){if(cur==="all"||r.f===cur)list.push([r,i])});
+var opt=function(sv){return F.map(function(f){return'<option value="'+esc(f.id)+'"'+(f.id===sv?' selected':'')+'>'+esc(f.name)+'</option>'}).join("")};
+var h='<div class="top"><h1>Resources</h1><p class="mut">Group your links into folders.</p></div><div class="rg"><div><div class="card"><h3>Folders</h3>';
+h+=fb("all","All resources",S.res.length);
+F.forEach(function(f){h+=fb(f.id,f.name,S.res.filter(function(r){return r.f===f.id}).length)});
+h+='<input id="nf" placeholder="New folder name" aria-label="New folder name" style="margin-top:10px"><button class="btn" data-a="addf">Create folder</button></div></div><div>';
+var cf=F.filter(function(f){return f.id===cur})[0];
+if(cf)h+='<div class="card"><div class="fh"><input id="rn" value="'+esc(cf.name)+'" aria-label="Folder name"><button class="btn" data-a="ren">Rename</button><button class="btn dng" data-a="delf">'+(armed===cur?'Tap again to delete with '+list.length+' links':'Delete folder')+'</button></div></div>';
+h+='<div class="card"><h3>Add a resource</h3><input id="rt" placeholder="Title" aria-label="Title"><input id="ru" placeholder="Link, https://…" inputmode="url" aria-label="Link"><p class="mut" style="margin-bottom:6px">Add a link, attach a file, or both. Files up to 25 MB, kept on this device.</p><input id="rfile" type="file" aria-label="Attach a file" style="margin-bottom:8px"><select id="rg" aria-label="Folder">'+opt(cf?cf.id:"")+'</select><p id="rmsg" role="alert" style="color:var(--warn);font:13px var(--mono);margin:0 0 8px"></p><button class="btn pri" data-a="add">Save resource</button></div><div class="card"><h3>'+(cf?esc(cf.name):"All resources")+'</h3>';
+if(!list.length)h+='<p class="mut">Nothing here yet. Add a link above.</p>';
+list.forEach(function(x){var r=x[0],hn="";try{hn=new URL(r.u).hostname}catch(e){}
+var tg=r.u?esc(hn)+(r.fid?' · <button class="lk" data-a="openf" data-v="'+r.fid+'">open file: '+esc(r.fn||"file")+'</button>':''):'File: '+esc(r.fn||"");
+h+='<div class="link"><div>'+(r.u?'<a href="'+esc(r.u)+'" target="_blank" rel="noopener noreferrer">'+esc(r.t)+'</a>':'<button class="lk" data-a="openf" data-v="'+r.fid+'">'+esc(r.t)+'</button>')+'<div class="tag">'+tg+'</div></div><select class="mv" data-a="mv" data-i="'+x[1]+'" aria-label="Move to folder">'+opt(r.f)+'</select><button class="x" data-a="del" data-v="'+x[1]+'" aria-label="Delete">×</button></div>'});
+return h+'</div></div></div>'}
+};
+function fb(id,n,c){return'<button class="fb'+(fsel===id?' on':'')+'" data-a="fsel" data-v="'+esc(id)+'"><span>'+esc(n)+'</span><b>'+c+'</b></button>'}
+// ===== Rendering and events =====
+// Tabs shown in the nav
+var TABS=[["today","Today"],["plan","Plan"],["tasks","Tasks"],["projects","Projects"],["learn","Learn"],["res","Resources"]];
+// ===== Focus timer: 25 min focus, then 5 min break =====
+// TMR.end is the finish time while running (0 when paused); TMR.left is seconds remaining while paused
+var TMR={mode:"Focus",left:1500,end:0};
+function tmrLeft(){return TMR.end?Math.max(0,Math.round((TMR.end-Date.now())/1000)):TMR.left}
+function tmrText(){var s=tmrLeft();return TMR.mode+" "+String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+// Sound: browsers only allow audio after a tap, so sound() is called from the Start and Skip buttons
+var AC=null;
+function sound(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}}
+// beep(): a short three-note chime, played when a session ends
+function beep(){try{if(!AC)return;[0,.3,.6].forEach(function(s,k){var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+s;o.type="sine";o.frequency.value=k===2?1175:880;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.4,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+0.25);o.start(t);o.stop(t+0.3)})}catch(e){}}
+// Tick twice a second: update the clock, and switch between focus and break when it hits zero
+setInterval(function(){var el=document.getElementById("tmr");if(!el)return;
+if(TMR.end&&tmrLeft()===0){var f=TMR.mode==="Focus";TMR.mode=f?"Break":"Focus";TMR.left=f?300:1500;TMR.end=0;try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}beep();render();return}
+el.textContent=tmrText()},500);
+
+// Redraw the page and the nav
+function render(){
+document.getElementById("app").innerHTML='<main style="padding:0">'+V[tab]()+'<p class="mut" id="sync">'+esc(SYNC)+'</p></main>';
+document.getElementById("nav").innerHTML='<div class="brand">$ sprint.planner</div>'+TABS.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(t[0]===tab?' aria-current="page"':'')+'>'+t[1]+'</button>'}).join("");
+}
+// Toggle a done flag, then save and redraw
+function flip(o,k){if(o[k])delete o[k];else o[k]=1;save();render()}
+// fsel = selected resource folder, armed = item waiting for a second tap to confirm delete
+var fsel="all",armed=null;
+// Run fn, redraw, then restore which project cards were open and the scroll position
+function keep(fn,y){var op={};[].forEach.call(document.querySelectorAll("details[data-p]"),function(d){op[d.dataset.p]=d.open});fn();render();[].forEach.call(document.querySelectorAll("details[data-p]"),function(d){var v=op[d.dataset.p];d.open=v===undefined?true:v});window.scrollTo(0,y)}
+// Attached files are stored in IndexedDB on this device (too big for localStorage)
+var FDB=null;
+function fdb(){return FDB||(FDB=new Promise(function(res,rej){var q=indexedDB.open("sprint-planner-files",1);q.onupgradeneeded=function(){q.result.createObjectStore("f")};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}}))}
+function fput(id,blob){return fdb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction("f","readwrite");tx.objectStore("f").put(blob,id);tx.oncomplete=res;tx.onerror=function(){rej(tx.error)}})})}
+function fget(id){return fdb().then(function(db){return new Promise(function(res,rej){var rq=db.transaction("f","readonly").objectStore("f").get(id);rq.onsuccess=function(){res(rq.result)};rq.onerror=function(){rej(rq.error)}})})}
+function fdel(id){return fdb().then(function(db){return new Promise(function(res){var tx=db.transaction("f","readwrite");tx.objectStore("f").delete(id);tx.oncomplete=res;tx.onerror=res})}).catch(function(){})}
+// Save a resource: a link, a file, or both. A title is required; the file name is used if none is typed
+function addRes(){
+var t=document.getElementById("rt").value.trim(),u=document.getElementById("ru").value.trim(),fi=document.getElementById("rfile"),file=fi&&fi.files[0],msg=document.getElementById("rmsg");
+function err(m,el){if(msg)msg.textContent=m;if(el)el.focus()}
+if(msg)msg.textContent="";
+if(file&&file.size>25*1048576)return err("That file is over 25 MB. Choose a smaller one.",null);
+if(!t&&file)t=file.name;
+if(!t)return err("Add a title for the resource.",document.getElementById("rt"));
+if(u&&!/^[a-z]+:\/\//i.test(u))u="https://"+u;
+if(u&&!/^https?:\/\/[^\s]+\.[^\s]+/i.test(u))return err("Add a valid link, like https://example.com",document.getElementById("ru"));
+if(!u&&!file)return err("Add a link or attach a file.",document.getElementById("ru"));
+if(!S.folders.length)S.folders.push({id:"General",name:"General"});
+var r={t:t,f:document.getElementById("rg").value||S.folders[0].id};
+if(u)r.u=u;
+var put=Promise.resolve();
+if(file){r.fid="a"+uid();r.fn=file.name;put=fput(r.fid,file)}
+put.then(function(){S.res.unshift(r);save();render()}).catch(function(){err("Could not save the file on this device. Try a smaller file.",null)});
+}
+// Open an attached file in a new tab. The tab opens first so browsers allow it
+function openFile(id){var w=window.open("","_blank");fget(id).then(function(b){if(!b){if(w)w.close();alert("This file is no longer on this device.");return}var url=URL.createObjectURL(b);if(w)w.location=url;else window.open(url,"_blank");setTimeout(function(){URL.revokeObjectURL(url)},60000)}).catch(function(){if(w)w.close();alert("Could not open this file.")})}
+// One click handler for the whole app: the data-a attribute names the action
+document.addEventListener("click",function(e){
+var el=e.target.closest("[data-a]");if(!el)return;
+var a=el.dataset.a,v=el.dataset.v,y=window.scrollY;
+if(a==="mv")return;
+if(a!=="delf"&&a!=="pdel"&&a!=="gdel")armed=null;
+if(a==="tab"){tab=v;render();window.scrollTo(0,0);return}
+if(a==="day"){sel=+v;tab="today";render();window.scrollTo(0,0);return}
+if(a==="prev"){sel=sel-1}
+else if(a==="next"){sel=sel+1}
+else if(a==="cprev"){cm.m--;if(cm.m<0){cm.m=11;cm.y--}}
+else if(a==="cnext"){cm.m++;if(cm.m>11){cm.m=0;cm.y++}}
+else if(a==="gotoday"){cm={y:now.getFullYear(),m:now.getMonth()};sel=todayI}
+else if(a==="tog"){flip(S.done,v);window.scrollTo(0,y);return}
+else if(a==="rest"){flip(S.rest,dk(sel));window.scrollTo(0,y);return}
+else if(a==="pj"){var op=[].map.call(document.querySelectorAll("details"),function(d){return d.open});flip(S.proj,v);[].forEach.call(document.querySelectorAll("details"),function(d,k){d.open=op[k]});window.scrollTo(0,y);return}
+else if(a==="tdel"){if(S.tasks.some(function(x){return x.id===v}))S.tasks=S.tasks.filter(function(x){return x.id!==v});else S.hide[v]=1;delete S.done[v];save();render();window.scrollTo(0,y);return}
+else if(a==="tadd"){var ti=document.getElementById("tt"),tv=ti.value.trim(),td=document.getElementById("td");if(!tv){ti.focus();return}
+S.tasks.push({id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),t:tv,d:v||(td?td.value:"")});save();render();window.scrollTo(0,y);var n3=document.getElementById("tt");if(n3)n3.focus();return}
+else if(a==="unhide"){var pf=dk(sel)+"-";Object.keys(S.hide).forEach(function(id){if(id.indexOf(pf)===0)delete S.hide[id]});save()}
+else if(a==="clr"){S.tasks=S.tasks.filter(function(x){if(S.done[x.id]){delete S.done[x.id];return false}return true});save()}
+else if(a==="padd"){var pn=document.getElementById("pn"),pv=pn.value.trim();if(!pv){pn.focus();return}
+var np={id:"u"+uid(),n:pv,w:document.getElementById("pw").value.trim()||"Anytime",what:document.getElementById("pdsc").value.trim(),steps:[],learn:[],my:true};
+keep(function(){S.myP.push(np);save()},y);return}
+else if(a==="xsadd"){var ni=document.getElementById("ns-"+v),nt=ni.value.trim();if(!nt){ni.focus();return}
+keep(function(){(S.xs[v]=S.xs[v]||[]).push({id:"x"+uid(),t:nt});save()},y);var f1=document.getElementById("ns-"+v);if(f1)f1.focus();return}
+else if(a==="xsdel"){var xi=el.dataset.i;keep(function(){S.xs[v]=(S.xs[v]||[]).filter(function(x){return x.id!==xi});delete S.proj[xi];save()},y);return}
+else if(a==="pdel"){if(armed!==v){armed=v;keep(function(){},y);return}
+keep(function(){S.myP=S.myP.filter(function(p){return p.id!==v});(S.xs[v]||[]).forEach(function(x){delete S.proj[x.id]});delete S.xs[v];armed=null;save()},y);return}
+else if(a==="gadd"){var gi=document.getElementById("gn"),gv=gi.value.trim();if(!gv){gi.focus();return}S.myL.push({id:"c"+uid(),n:gv});save()}
+else if(a==="xladd"){var li=document.getElementById("nl-"+v),lv=li.value.trim();if(!lv){li.focus();return}(S.xl[v]=S.xl[v]||[]).push({id:"x"+uid(),t:lv});save();render();window.scrollTo(0,y);var f2=document.getElementById("nl-"+v);if(f2)f2.focus();return}
+else if(a==="xldel"){var li2=el.dataset.i;S.xl[v]=(S.xl[v]||[]).filter(function(x){return x.id!==li2});delete S.learn[li2];save();render();window.scrollTo(0,y);return}
+else if(a==="gdel"){if(armed!==v){armed=v}else{S.myL=S.myL.filter(function(g){return g.id!==v});(S.xl[v]||[]).forEach(function(x){delete S.learn[x.id]});delete S.xl[v];armed=null;save()}}
+else if(a==="ln"){flip(S.learn,v);window.scrollTo(0,y);return}
+else if(a==="late"){var tk2=ymd(new Date());S.tasks.forEach(function(x){if(!S.done[x.id]&&x.d&&x.d<tk2)x.d=tk2});save()}
+else if(a==="tgo"){sound();if(TMR.end){TMR.left=tmrLeft();TMR.end=0}else TMR.end=Date.now()+TMR.left*1000;render();window.scrollTo(0,y);return}
+else if(a==="trst"){TMR.mode="Focus";TMR.left=1500;TMR.end=0;render();window.scrollTo(0,y);return}
+else if(a==="tskip"){sound();var nf=TMR.mode!=="Focus";TMR.mode=nf?"Focus":"Break";TMR.left=nf?1500:300;if(TMR.end)TMR.end=Date.now()+TMR.left*1000;render();window.scrollTo(0,y);return}
+else if(a==="bkexp"){var bx=document.getElementById("bk");bx.value=JSON.stringify(S);bx.select();return}
+else if(a==="bkimp"){var bi=document.getElementById("bk");
+try{var imp=JSON.parse(bi.value);if(!imp||typeof imp!=="object"||Array.isArray(imp))throw 0;S=Object.assign({},JSON.parse(JSON.stringify(def)),imp);mig();save()}
+catch(err){bi.value="";bi.placeholder="That is not valid backup text.";return}}
+else if(a==="fsel"){fsel=v}
+else if(a==="addf"){var n=document.getElementById("nf").value.trim();if(n){var f={id:"f"+Date.now().toString(36),name:n};S.folders.push(f);fsel=f.id;save()}}
+else if(a==="ren"){var n2=document.getElementById("rn").value.trim();S.folders.forEach(function(f){if(f.id===fsel&&n2)f.name=n2});save()}
+else if(a==="delf"){if(armed!==fsel){armed=fsel}else{S.folders=S.folders.filter(function(f){return f.id!==fsel});S.res.forEach(function(r){if(r.f===fsel&&r.fid)fdel(r.fid)});S.res=S.res.filter(function(r){return r.f!==fsel});fsel="all";armed=null;save()}}
+else if(a==="add"){addRes();return}
+else if(a==="openf"){openFile(v);return}
+else if(a==="del"){if(S.res[+v]&&S.res[+v].fid)fdel(S.res[+v].fid);S.res.splice(+v,1);save()}
+render();
+});
+// Enter submits the form the input belongs to
+document.addEventListener("keydown",function(e){
+var t=e.target;
+if(e.key!=="Enter"||t.tagName!=="INPUT"||t.type==="date")return;
+var b=t.id==="nf"?document.querySelector("[data-a=addf]"):t.id==="rn"?document.querySelector("[data-a=ren]"):(t.closest(".add")||t.closest(".card")||document).querySelector("button.pri[data-a]");
+if(b){e.preventDefault();b.click()}});
+// Moving a resource to another folder
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.a==="mv"){S.res[+t.dataset.i].f=t.value;save();render()}});
+// Day notes save as you type
+document.addEventListener("input",function(e){if(e.target.id==="note"){S.notes[e.target.dataset.k]=e.target.value;save()}});
+// First draw, then try to connect account sync
+render();
+(async function(){
+try{
+var us=await claude.use("user"),db=await claude.use("db");
+if(!us||!db)return;
+var id=await us.id();if(!id)return;
+ref=db.doc("data/users/"+id+"/planner");
+var timer=setTimeout(function(){if(!synced)setSync("Saved on this device only")},10000);
+ref.onSnapshot(function(snap){
+if(synced||snap.metadata.fromCache)return;
+synced=true;clearTimeout(timer);
+var r=snap.exists?snap.data():null;
+if(r&&(r.ts||0)>(S.ts||0)){S=Object.assign({},def,JSON.parse(JSON.stringify(r)));mig();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}render()}
+else{push()}
+setSync("Saved to your account");
+});
+}catch(e){}
+})();
+</script>
+</body>
+</html>
